@@ -1,0 +1,239 @@
+{
+  "$schema": "https://ryofaker.io/schema/v1",
+  "version": "1.0",
+  "description": "E-commerce customer and order data schema",
+  "tables": {
+    "customers": {
+      "description": "Customer information",
+      "fields": {
+        "id": {
+          "type": "uuid4",
+          "description": "Unique customer identifier"
+        },
+        "first_name": {
+          "type": "first_name"
+        },
+        "last_name": {
+          "type": "last_name"
+        },
+        "email": {
+          "type": "email",
+          "unique": true
+        },
+        "phone": {
+          "type": "phone_number"
+        },
+        "address": {
+          "type": "address"
+        },
+        "city": {
+          "type": "city"
+        },
+        "state": {
+          "type": "state"
+        },
+        "zip_code": {
+          "type": "zipcode"
+        },
+        "country": {
+          "type": "country"
+        },
+        "date_joined": {
+          "type": "date_time_this_year"
+        },
+        "is_active": {
+          "type": "pybool"
+        }
+      }
+    },
+    "products": {
+      "description": "Product catalog",
+      "fields": {
+        "id": {
+          "type": "uuid4"
+        },
+        "sku": {
+          "type": "bothify",
+          "text": "??-####",
+          "unique": true
+        },
+        "name": {
+          "type": "catch_phrase"
+        },
+        "description": {
+          "type": "text",
+          "max_nb_chars": 200
+        },
+        "category": {
+          "type": "random_element",
+          "elements": ["Electronics", "Clothing", "Books", "Home & Garden", "Sports", "Toys"]
+        },
+        "price": {
+          "type": "pydecimal",
+          "left_digits": 3,
+          "right_digits": 2,
+          "min_value": 9.99,
+          "max_value": 999.99
+        },
+        "cost": {
+          "type": "pydecimal",
+          "left_digits": 3,
+          "right_digits": 2,
+          "min_value": 5.00,
+          "max_value": 500.00
+        },
+        "stock_quantity": {
+          "type": "random_int",
+          "min": 0,
+          "max": 1000
+        },
+        "weight_kg": {
+          "type": "pyfloat",
+          "min_value": 0.1,
+          "max_value": 50.0,
+          "right_digits": 2
+        },
+        "created_at": {
+          "type": "date_time_this_year"
+        }
+      }
+    },
+    "orders": {
+      "description": "Customer orders",
+      "fields": {
+        "id": {
+          "type": "uuid4"
+        },
+        "order_number": {
+          "type": "bothify",
+          "text": "ORD-######",
+          "unique": true
+        },
+        "customer_id": {
+          "type": "foreign_key",
+          "references": "customers.id"
+        },
+        "order_date": {
+          "type": "date_time_this_month"
+        },
+        "status": {
+          "type": "random_element",
+          "elements": ["pending", "processing", "shipped", "delivered", "cancelled"],
+          "weights": [10, 30, 25, 30, 5]
+        },
+        "subtotal": {
+          "type": "pydecimal",
+          "left_digits": 4,
+          "right_digits": 2,
+          "min_value": 10.00,
+          "max_value": 5000.00
+        },
+        "tax": {
+          "type": "pydecimal",
+          "left_digits": 3,
+          "right_digits": 2,
+          "min_value": 0.00,
+          "max_value": 500.00
+        },
+        "shipping_cost": {
+          "type": "pydecimal",
+          "left_digits": 2,
+          "right_digits": 2,
+          "min_value": 0.00,
+          "max_value": 50.00
+        },
+        "total_amount": {
+          "type": "pydecimal",
+          "left_digits": 4,
+          "right_digits": 2,
+          "min_value": 10.00,
+          "max_value": 5500.00
+        },
+        "payment_method": {
+          "type": "random_element",
+          "elements": ["credit_card", "debit_card", "paypal", "bank_transfer", "cash_on_delivery"]
+        },
+        "shipping_address": {
+          "type": "address"
+        },
+        "tracking_number": {
+          "type": "bothify",
+          "text": "TRK##########",
+          "nullable": true,
+          "null_probability": 0.3
+        }
+      }
+    },
+    "order_items": {
+      "description": "Line items in orders",
+      "fields": {
+        "id": {
+          "type": "uuid4"
+        },
+        "order_id": {
+          "type": "foreign_key",
+          "references": "orders.id"
+        },
+        "product_id": {
+          "type": "foreign_key",
+          "references": "products.id"
+        },
+        "quantity": {
+          "type": "random_int",
+          "min": 1,
+          "max": 10
+        },
+        "unit_price": {
+          "type": "pydecimal",
+          "left_digits": 3,
+          "right_digits": 2,
+          "min_value": 9.99,
+          "max_value": 999.99
+        },
+        "subtotal": {
+          "type": "pydecimal",
+          "left_digits": 4,
+          "right_digits": 2,
+          "min_value": 9.99,
+          "max_value": 9999.99
+        },
+        "discount_amount": {
+          "type": "pydecimal",
+          "left_digits": 3,
+          "right_digits": 2,
+          "min_value": 0.00,
+          "max_value": 100.00,
+          "nullable": true,
+          "null_probability": 0.7
+        }
+      }
+    }
+  },
+  "relationships": {
+    "customers_orders": {
+      "type": "one_to_many",
+      "from": "customers.id",
+      "to": "orders.customer_id"
+    },
+    "orders_items": {
+      "type": "one_to_many",
+      "from": "orders.id",
+      "to": "order_items.order_id"
+    },
+    "products_items": {
+      "type": "one_to_many",
+      "from": "products.id",
+      "to": "order_items.product_id"
+    }
+  },
+  "generation_config": {
+    "default_rows": {
+      "customers": 100,
+      "products": 200,
+      "orders": 500,
+      "order_items": 1500
+    },
+    "seed": null,
+    "locale": "en_US"
+  }
+}

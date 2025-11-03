@@ -1,0 +1,36 @@
+{
+  "tables": {
+    "customers": {
+      "rows": 100,
+      "columns": {
+        "customer_id": {"provider": "uuid4", "primary_key": true},
+        "first_name": {"provider": "first_name"},
+        "last_name": {"provider": "last_name"},
+        "email": {"provider": "email", "unique": true},
+        "phone": {"provider": "msisdn"},
+        "pan": {"provider": "pan"},
+        "created_at": {"provider": "date_between", "args": {"start_date": "-2y", "end_date": "today"}}
+      }
+    },
+    "orders": {
+      "rows": 500,
+      "columns": {
+        "order_id": {"provider": "uuid4", "primary_key": true},
+        "customer_id": {"foreign_key": "customers.customer_id"},
+        "order_date": {"provider": "date_time_this_year"},
+        "amount": {"provider": "pydecimal", "args": {"left_digits": 5, "right_digits": 2, "positive": true}},
+        "status": {"provider": "random_element", "args": {"elements": ["pending", "shipped", "delivered", "cancelled"]}}
+      },
+      "distribution": {
+        "status": {"pending": 0.2, "shipped": 0.3, "delivered": 0.4, "cancelled": 0.1}
+      }
+    }
+  },
+  "relationships": [
+    {"parent": "customers", "child": "orders", "ratio": 5}
+  ],
+  "quality": {
+    "inject_nulls": {"columns": ["phone"], "rate": 0.05},
+    "inject_duplicates": {"rate": 0.02}
+  }
+}
